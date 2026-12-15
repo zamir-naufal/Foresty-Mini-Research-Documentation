@@ -46,9 +46,9 @@ Client:
 
 Result
 
-208 packets, 0 dropped, 0 retransmissions
+208 packets, 0 dropped, 0 retransmissions. time: 21s
 
-Minor hiccup, I didn't close my VMs and GNS3 properly, and it got corrupted also, no snapshots, so I restarted from the beginning, configured it again, and fyi experiment 1 was on Ubuntu 22. The new experiment will be ran on Ubuntu 24.
+Minor hiccup, I didn't close my VMs and GNS3 properly, and it got corrupted also, no snapshots, so I restarted from the beginning, configured it again, and fyi experiment 1 was on Ubuntu 22. The new experiment will be run on Ubuntu 24.
 
 ## Experiment 1b
 
@@ -58,4 +58,4 @@ Same goal as before to see what a normal or healthy TCP handshake looks like bef
 
 Result
 
-171 packets, 0 dropped, 0 retransmissions
+171 packets, 0 dropped, 0 retransmissions. time: 20s
