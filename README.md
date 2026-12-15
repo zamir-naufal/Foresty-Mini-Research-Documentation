@@ -59,3 +59,43 @@ Same goal as before to see what a normal or healthy TCP handshake looks like bef
 Result
 
 171 packets, 0 dropped, 0 retransmissions. time: 20s
+
+## Experiment 2
+
+The goal of this experiment is to see what will happen when I add a DROP rule of client IP to the firewall and then start a new connection from the client to the server.
+
+<img width="1611" height="890" alt="image" src="https://github.com/user-attachments/assets/a6982be7-040e-42a8-ad13-34ea3ef29223" />
+
+As you can see from the image, the firewall dropped the new connection. The client continued sending a request/SYN since it wasn't answered by the server, it attempted to reconnect, assuming the packet was lost, hence the retransmission. Also, the time it takes to send a request again gets slower and slower. Since I only tested this for 60s, I don't know when the client eventually stops sending requests or whether it continues on.
+
+Base Ruleset:
+
+sudo iptables -F
+
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+sudo iptables -A INPUT -p tcp --dport 5201 -j ACCEPT
+
+sudo iptables -L INPUT -v -n --line-numbers
+
+DROP Rule
+
+sudo iptables -I INPUT 1 -s 192.168.56.20 -p tcp --dport 5201 -j DROP
+
+sudo iptables -L INPUT -v -n --line-numbers
+
+Commands I used:
+
+Server
+
+cd ~/lab
+
+sudo timeout 140 tcpdump -i enp0s3 -s 96 -w exp2_new_drop.pcap port 5201
+
+Client
+
+time nc -v 192.168.56.10 5201
+
+Results
+
+10 packets, 10 dropped, 9 retransmissions. time: 60s
