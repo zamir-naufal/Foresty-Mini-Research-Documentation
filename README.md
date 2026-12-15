@@ -47,3 +47,15 @@ Client:
 Result
 
 208 packets, 0 dropped, 0 retransmissions
+
+Minor hiccup, I didn't close my VMs and GNS3 properly, and it got corrupted also, no snapshots, so I restarted from the beginning, configured it again, and fyi experiment 1 was on Ubuntu 22. The new experiment will be ran on Ubuntu 24.
+
+## Experiment 1b
+
+Same goal as before to see what a normal or healthy TCP handshake looks like before adding more rules into the firewall. 
+
+<img width="1612" height="887" alt="image" src="https://github.com/user-attachments/assets/e12eff83-3a5f-4a6f-86c1-04520909869c" />
+
+Result
+
+171 packets, 0 dropped, 0 retransmissions
