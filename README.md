@@ -28,7 +28,7 @@ iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
 iptables -A INPUT -p tcp --dport 5201 -j ACCEPT
 
-Commands I used:
+Commands
 
 Server
 
@@ -84,7 +84,7 @@ sudo iptables -I INPUT 1 -s 192.168.56.20 -p tcp --dport 5201 -j DROP
 
 sudo iptables -L INPUT -v -n --line-numbers
 
-Commands I used:
+Commands
 
 Server
 
@@ -99,3 +99,26 @@ time nc -v 192.168.56.10 5201
 Results
 
 10 packets, 10 dropped, 9 retransmissions. time: 60s
+
+## Experiment 3 
+
+The goal of my next experiment is to see how a REJECT on a firewall looks and how it's different from experiment 2 DROP.
+
+<img width="1615" height="888" alt="image" src="https://github.com/user-attachments/assets/d2d75288-07d1-4e8a-b1af-9b9ddb967fa2" />
+
+
+Rule
+
+iptables -I INPUT 1 -s 192.168.56.20 -p tcp --dport 5201 -j REJECT --reject-with tcp-reset
+
+Commands
+- Server: sudo timeout 60 tcpdump -i enp0s3 -s 96 -w exp3_new_reject_rst.pcap port 5201
+- Client: time nc -v 192.168.56.10 5201 (2x)
+
+Result
+
+4 packets, 0 dropped, 2 rejected, 0 retransmissions
+
+Notes
+
+The new connection got rejected immediately by the firewall, and the client stopped sending requests. Different from experiment 2, where the client kept trying to establish a connection but the firewall was silently dropping it. Also, this experiment was done in 2 attempts, the first attempt didn't capture the packets clearly in Wireshark, but the request did go throughugh an can be seen in iptables.
