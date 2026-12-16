@@ -121,4 +121,46 @@ Result
 
 Notes
 
-The new connection got rejected immediately by the firewall, and the client stopped sending requests. Different from experiment 2, where the client kept trying to establish a connection but the firewall was silently dropping it. Also, this experiment was done in 2 attempts, the first attempt didn't capture the packets clearly in Wireshark, but the request did go throughugh an can be seen in iptables.
+The new connection got rejected immediately by the firewall, and the client stopped sending requests. Different from experiment 2, where the client kept trying to establish a connection but the firewall was silently dropping it. Also, this experiment was done in 2 attempts, the first attempt didn't capture the packets clearly in Wireshark, but the request did go through and can be seen in iptables.
+
+## Experiment 4
+
+Now the goal is to see what happened when an already established session gets a DROP rule from the bottom of the ruleset while it's still running.
+
+<img width="1614" height="889" alt="image" src="https://github.com/user-attachments/assets/0a8bb320-ff9d-4451-85a5-10d732c23869" />
+
+The drop starts after 15 seconds of running the active session. As soon as I add the rule, nothing changes the packets keep going through, and none are dropped. It could be because there is already a ruleset that established the client port to be allowed/establised on top of the DROP rule that was added from below.
+
+Ruleset before the DROP
+- sudo iptables -F
+- sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED, RELATED -j ACCEPT
+- sudo iptables -A INPUT -p tcp --dport 5201 -j ACCEPT
+
+DROP ruleset added mid-session
+- iptables -A INPUT -s 192.168.56.20 -j DROP 
+
+Commands
+
+Server 
+
+Terminal 1
+
+nc -l 5201 > /dev/null
+
+Terminal 2
+
+sudo timeout 90 tcpdump -i enp0s3 -s 96 -w exp4_est_append.pcap port 5201
+
+Terminal 3 (DROP rule)
+
+sudo iptables -A INPUT -s 192.168.56.20 -j DROP
+
+sudo conntrack -L | grep 5201
+
+Client
+
+while true; do echo "msg $(date +%T.%N)"; sleep 0.2; done | nc 192.168.56.10 5201
+
+Result
+
+474 packets, 0 dropped, 0 rejected, 0 retransmission, time: 41s
