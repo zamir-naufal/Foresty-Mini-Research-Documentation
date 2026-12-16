@@ -1,6 +1,6 @@
 # Foresty-Mini-Research-Documentation
 
-## Tool's
+## Tools
 1. 2 Virtual Machines (Linux Ubuntu), one acting as a server and one acting as a client
 2. GNS3
 3. Wireshark
@@ -163,4 +163,48 @@ while true; do echo "msg $(date +%T.%N)"; sleep 0.2; done | nc 192.168.56.10 520
 
 Result
 
-474 packets, 0 dropped, 0 rejected, 0 retransmission, time: 41s
+474 packets, 0 dropped, 0 rejected, 0 retransmissions, time: 41s
+
+## Experiment 5 
+
+Similar to experiment 4, but this time we add the drop rule from the top
+
+<img width="1613" height="888" alt="image" src="https://github.com/user-attachments/assets/a37c16ff-5a3a-4692-b77b-ff90e6786bb0" />
+
+As expected, since the DROP rule is inserted at the top of the iptables ruleset, it worked. The traffic after the DROP isn't answered by the server, hence retransmission. 
+
+Ruleset before DROP
+- sudo iptables -F
+- sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+- sudo iptables -A INPUT -p tcp --dport 5201 -j ACCEPT
+
+DROP ruleset added mid-session
+- sudo iptables -I INPUT 1 -s 192.168.56.20 -j DROP
+
+Commands 
+
+Server
+
+Terminal 1
+
+nc -l 5201 > /dev/null
+
+Terminal 2
+
+cd ~/lab
+sudo timeout 150 tcpdump -i enp0s3 -s 96 -w exp5_est_insert.pcap port 5201
+
+Terminal 3
+
+- date +%T.%N
+- sudo iptables -I INPUT 1 -s 192.168.56.20 -j DROP
+- sudo conntrack -L | grep 5201
+- sudo iptables -L INPUT -v -n --line-numbers
+
+Client
+
+while true; do echo "msg $(date +%T.%N)"; sleep 0.2; done | nc 192.168.56.10 5201
+
+Result
+
+211 packets, 8 retransmissions, 0 rejected
