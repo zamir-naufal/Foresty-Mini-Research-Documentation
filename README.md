@@ -16,11 +16,11 @@ This research is done in an isolated lab.
 
 ## Experiment 1
 
-The goal of my first experiment is to see what a normal tcpdump handshake looks like because I've never touched a firewall. So later I will know the difference between retransmission, packet loss, blocked, DROP, etc.
+The goal of my first experiment is to see what a normal TCP handshake looks like because I've never touched a firewall. So later I will know the difference between retransmission, packet loss, blocked, DROP, etc.
 
 <img width="1610" height="894" alt="image" src="https://github.com/user-attachments/assets/a54b141c-56d4-4a41-bc43-aa79e47ef67e" />
 
-Server IP is 192.168.56.20/24. Client is 192.168.56.10/24. Configured it on netplay .yaml.
+Server IP is 192.168.56.10/24. Client is 192.168.56.20/24. Configured it in netplan .yaml.
 
 Ruleset
 
@@ -121,7 +121,7 @@ Result
 
 Notes
 
-The new connection got rejected immediately by the firewall, and the client stopped sending requests. Different from experiment 2, where the client kept trying to establish a connection but the firewall was silently dropping it. Also, this experiment was done in 2 attempts, the first attempt didn't capture the packets clearly in Wireshark, but the request did go through and can be seen in iptables.
+The new connection got rejected immediately by the firewall, and the client stopped sending requests. Different from experiment 2, where the client kept trying to establish a connection but the firewall was silently dropping it. Also, this experiment was done in 2 attempts, the first attempt .pcap was empty because the tcpdump timeout expired before nc ran, but the request did go through and can be seen in iptables.
 
 ## Experiment 4
 
@@ -133,10 +133,10 @@ The drop starts after 15 seconds of running the active session. As soon as I add
 
 Ruleset before the DROP
 - sudo iptables -F
-- sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED, RELATED -j ACCEPT
+- sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 - sudo iptables -A INPUT -p tcp --dport 5201 -j ACCEPT
 
-DROP ruleset added mid-session
+DROP rule added mid-session
 - iptables -A INPUT -s 192.168.56.20 -j DROP 
 
 Commands
@@ -163,7 +163,7 @@ while true; do echo "msg $(date +%T.%N)"; sleep 0.2; done | nc 192.168.56.10 520
 
 Result
 
-474 packets, 0 dropped, 0 rejected, 0 retransmissions, time: 41s
+476 packets, 0 dropped, 0 rejected, 0 retransmissions, time: 41s
 
 ## Experiment 5 
 
@@ -178,7 +178,7 @@ Ruleset before DROP
 - sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 - sudo iptables -A INPUT -p tcp --dport 5201 -j ACCEPT
 
-DROP ruleset added mid-session
+DROP rule added mid-session
 - sudo iptables -I INPUT 1 -s 192.168.56.20 -j DROP
 
 Commands 
